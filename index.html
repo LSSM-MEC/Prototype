@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSSM Portal — Examiner & Admin Workspace</title>
+  <style>
+    :root {
+      --navy: #232c6f;
+      --navy-dark: #161c4b;
+      --crimson: #d9232e;
+      --amber: #e8a825;
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #1b2236;
+      --muted: #5a657d;
+      --border: #dce2ee;
+      --ok: #1e7e46;
+      --warn: #a86b08;
+      --bad: #b82933;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, var(--navy-dark), var(--navy) 65%, #2e3b8e);
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card); border-radius: 18px; max-width: 420px; width: 100%;
+      padding: 32px 26px; box-shadow: 0 20px 50px rgba(16, 22, 54, .32); text-align: center;
+      border-top: 5px solid var(--crimson);
+    }
+    .logo-slot { width: 84px; height: 112px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
+    .logo-slot img { width: 84px; height: 112px; object-fit: contain; display: none; }
+    .logo-slot img.ready { display: block; }
+    .logo-slot svg { width: 78px; height: 104px; }
+    .login-card h1 { margin: 0; font-size: 20px; color: var(--navy); }
+    .login-card p.sub { margin: 6px 0 20px; font-size: 13px; color: var(--muted); }
+    .field { text-align: left; margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
+    }
+    .btn-primary {
+      width: 100%; background: var(--navy); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--card); border-bottom: 3px solid var(--navy); padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand .logo-slot { width: 36px; height: 48px; margin: 0; }
+    .brand .logo-slot img { width: 36px; height: 48px; }
+    .brand .logo-slot svg { width: 34px; height: 46px; }
+    .brand-title { font-weight: 700; color: var(--navy); font-size: 14.5px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    nav { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    nav button {
+      background: transparent; color: var(--text); border: 1px solid transparent;
+      padding: 7px 11px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    }
+    nav button.active { background: var(--navy); color: #fff; }
+    .logout-btn { background: #f1f3f8; color: var(--text); border: 1px solid var(--border); }
+
+    /* STRICT SINGLE-TAB VISIBILITY */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* HERO SYLLABUS */
+    .hero-syllabus {
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #fff; padding: 36px 18px 54px; min-height: calc(100vh - 68px);
+    }
+    .hero-inner { max-width: 1100px; margin: 0 auto; }
+    .hero-top {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 32px;
+    }
+    .hero-top h2 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 32px); color: var(--amber); }
+    .hero-top p { margin: 0; max-width: 580px; font-size: 14.5px; line-height: 1.5; color: #e6ebfa; }
+    .pill-btn {
+      border: 2px solid var(--amber); background: transparent; color: #fff;
+      padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .pill-btn:hover { background: var(--amber); color: var(--navy-dark); }
+
+    .tile-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+    }
+    .tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(232, 168, 37, 0.45);
+      border-radius: 18px; padding: 22px 16px; text-align: center;
+      cursor: pointer; transition: transform .15s, border-color .15s, background .15s;
+    }
+    .tile:hover {
+      transform: translateY(-3px); border-color: var(--crimson);
+      background: rgba(255, 255, 255, 0.11);
+    }
+    .tile-badge {
+      width: 96px; height: 96px; border-radius: 22px;
+      border: 3px solid var(--amber); background: rgba(22, 28, 75, 0.65);
+      margin: 0 auto 14px; display: flex; align-items: center; justify-content: center;
+    }
+    .tile-badge svg { width: 44px; height: 44px; stroke: #fff; fill: none; stroke-width: 2; }
+    .tile-title { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .3px; }
+    .tile-meta { font-size: 12px; color: #d5dcf2; margin-top: 5px; }
+
+    /* PANELS & MOBILE-SAFE TABLES */
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px 40px; }
+    .surface {
+      background: var(--card); border-radius: 14px; padding: 20px;
+      border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(24, 31, 82, .05);
+    }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { background: #f7f9fc; padding: 14px; border-radius: 12px; border: 1px solid var(--border); border-top: 3px solid var(--navy); }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--navy); }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f5f7fb; color: var(--navy); font-weight: 700; }
+    .badge { padding: 3px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-warn { background: #fef3c7; color: var(--warn); }
+    .b-bad { background: #fee2e2; color: var(--bad); }
+    .btn { background: var(--navy); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .btn-bad { background: var(--crimson); }
+    .note { font-size: 12px; color: var(--muted); }
+
+    .id-card {
+      max-width: 390px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff; padding: 20px; margin-top: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      border-bottom: 4px solid var(--crimson);
+    }
+    .qr-box {
+      width: 72px; height: 72px; background: #fff; color: var(--navy); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; text-align: center; flex-shrink: 0;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(16, 22, 54, .58);
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.active { display: flex; }
+    .modal {
+      background: #fff; max-width: 520px; width: 100%; border-radius: 14px; padding: 22px;
+      border-top: 4px solid var(--crimson);
+    }
+    .tag { display: inline-block; background: #eef1f8; color: var(--navy); padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; margin: 0 6px 6px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen active">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="logo-slot" data-logo-slot></div>
+        <h1>Life Saving Society Malaysia</h1>
+        <p class="sub">Examiner, Coordinator & Admin Portal</p>
+        <div class="field">
+          <label>Examiner / Admin Email</label>
+          <input id="loginUser" value="examiner.sample@example.org" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" value="••••••••••" />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="loginRole">
+            <option value="examiner">Examiner / Coordinator (Grade 1 — Scoped View)</option>
+            <option value="admin">Admin / Finance (Full Access)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="signIn()">Sign In</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="screen-app" class="screen">
+    <header>
+      <div class="brand">
+        <div class="logo-slot" data-logo-slot></div>
+        <div>
+          <div class="brand-title">LSSM Portal</div>
+          <div class="brand-sub" id="activeRoleLabel">Role: Examiner (Grade 1)</div>
+        </div>
+      </div>
+      <nav id="mainNav">
+        <button class="active" data-tab="tab-syllabus" onclick="openTab('tab-syllabus')">Syllabus</button>
+        <button data-tab="tab-examiner" onclick="openTab('tab-examiner')">Exam Submissions</button>
+        <button data-tab="tab-admin" onclick="openTab('tab-admin')">Admin Queue</button>
+        <button data-tab="tab-card" onclick="openTab('tab-card')">Digital Card</button>
+        <button data-tab="tab-report" onclick="openTab('tab-report')">Monthly KPI</button>
+        <button class="logout-btn" onclick="signOut()">Log Out</button>
+      </nav>
+    </header>
+
+    <!-- SYLLABUS -->
+    <section id="tab-syllabus" class="tab-view active">
+      <div class="hero-syllabus">
+        <div class="hero-inner">
+          <div class="hero-top">
+            <div>
+              <h2>SKILLS FOR LIFE — AWARD GUIDE</h2>
+              <p>Examiner and administrator reference. Check prerequisites, examiner grades, and eligibility rules before opening a candidate batch.</p>
+            </div>
+            <button class="pill-btn" onclick="openTab('tab-examiner')">VIEW EXAM SESSIONS ›</button>
+          </div>
+          <div class="tile-grid" id="tileGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section id="tab-examiner" class="tab-view">
+        <div class="surface">
+          <h2 style="margin:0 0 4px;color:var(--navy);">Examiner Workspace (Scoped View)</h2>
+          <p class="note" style="margin:0 0 10px;">Swipe tables horizontally on mobile. Submit marks, e-signatures, and payment proof per session.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Candidate</th><th>IC (Masked)</th><th>Award</th><th>Score</th><th>Fee (RM)</th><th>Result</th></tr></thead>
+              <tbody id="examinerRows"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button class="btn" onclick="submitSession()">Submit Session & Payment Proof</button>
+            <span class="note" id="submitMsg">Receipt attached: sample-transfer-slip.pdf</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="tab-view">
+        <div class="surface">
+          <h2 style="margin:0 0 4px;color:var(--navy);">Admin / Finance Queue</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Session ID</th><th>Examiner</th><th>Award</th><th>Candidates</th><th>Total (RM)</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adminRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-card" class="tab-view">
+        <div class="surface">
+          <h2 style="margin:0 0 4px;color:var(--navy);">Digital Member Card & Verification</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <input id="cardInput" placeholder="SAMPLE-2026-0001" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;width:240px;" />
+            <button class="btn" onclick="renderCard()">Verify Member</button>
+          </div>
+          <div id="cardOut"></div>
+        </div>
+      </section>
+
+      <section id="tab-report" class="tab-view">
+        <div class="surface">
+          <h2 style="margin:0 0 4px;color:var(--navy);">Monthly Management Report (10 KPIs)</h2>
+          <div class="grid-kpi" id="kpiGrid"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div id="courseModal" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="mTitle" style="margin:0 0 8px;color:var(--navy);"></h3>
+      <div id="mTags"></div>
+      <p id="mDesc" style="font-size:14px;line-height:1.5;margin:6px 0 10px;"></p>
+      <p class="note" id="mMeta" style="margin:0;"></p>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn logout-btn" onclick="closeModal()">Close</button>
+        <button class="btn" onclick="closeModal(); openTab('tab-examiner')">Open Exam Submissions</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LSSM_LOGO_SRC = './image/LSSM-Logo-white-background-600x805.jpg';
+
+    const FALLBACK_CREST_SVG = `
+      <svg viewBox="0 0 120 160" aria-label="LSSM Emblem">
+        <circle cx="60" cy="72" r="44" fill="#fff" stroke="#232c6f" stroke-width="8"/>
+        <path d="M24 34 L96 110 M96 34 L24 110" stroke="#232c6f" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="60" cy="72" r="18" fill="#d9232e"/>
+        <path d="M20 124 Q60 144 100 124 L94 142 Q60 156 26 142 Z" fill="#232c6f"/>
+        <text x="60" y="137" text-anchor="middle" fill="#e8a825" font-size="11" font-weight="700">LSSM 1964</text>
+      </svg>`;
+
+    function mountLogos() {
+      document.querySelectorAll('[data-logo-slot]').forEach(slot => {
+        slot.innerHTML = `${FALLBACK_CREST_SVG}<img width="600" height="805" alt="LSSM Logo" />`;
+        const img = slot.querySelector('img');
+        const svg = slot.querySelector('svg');
+        img.onload = () => { img.classList.add('ready'); svg.style.display = 'none'; };
+        img.onerror = () => { img.classList.remove('ready'); svg.style.display = 'block'; };
+        img.src = LSSM_LOGO_SRC;
+      });
+    }
+
+    const awards = [
+      { title: 'Resuscitation', meta: 'Grade 3 • No Age Limit', tags: ['EAR / CPR', 'Dry Exam'], desc: 'Expired Air Resuscitation, CPR, and anatomy/circulation rules.', icon: '<path d="M12 5v14M5 12h14"/>' },
+      { title: 'Elementary & Intermediate', meta: 'Grade 2 • Preparatory', tags: ['Sijil Awalan', 'Sijil Perantaraan'], desc: 'Self-preservation, swimming competence, and non-contact rescue.', icon: '<circle cx="12" cy="12" r="8"/><path d="M9 12l2 2 4-4"/>' },
+      { title: 'Bronze Medallion / Cross', meta: 'Age 14+ • Grade 2', tags: ['Palang Gangsa', 'ILS Eligible'], desc: 'Core lifesaving award covering rescue, water safety, and CPR.', icon: '<circle cx="12" cy="13" r="6"/><path d="M9 4h6"/>' },
+      { title: 'Award of Merit & Distinction', meta: 'Age 15–16+ • Grade 1', tags: ['Kurniaan Keistimewaan', 'Timed Tows'], desc: 'Long-distance tows, struggle releases, and advanced scenarios.', icon: '<polygon points="12 4 14.5 9.5 20.5 10.2 16 14.3 17.3 20.2 12 17.1 6.7 20.2 8 14.3 3.5 10.2 9.5 9.5"/>' },
+      { title: 'Pool Lifeguard', meta: 'Age 18+ • 2 Examiners', tags: ['24-Hr Course', 'Max 4 / Examiner'], desc: 'Requires Bronze Medallion and the 24-hour LSSM training course.', icon: '<path d="M6 19v-5a6 6 0 0112 0v5"/><circle cx="12" cy="7" r="2.5"/>' },
+      { title: 'Instructor Certificate', meta: 'Age 16+ • Grade 2', tags: ['Sijil Jurulatih', 'Member Only'], desc: 'Qualifies members to instruct up to Bronze Cross post-clinic.', icon: '<path d="M4 17h16"/><path d="M6 13l4-4 3 3 5-6"/>' }
+    ];
+
+    const state = {
+      candidates: [
+        { id: 'SAMPLE-2026-0001', name: 'Candidate A', ic: '000000-**-0001', exam: 'Bronze Medallion', score: 82, fee: 400, passMark: 60 },
+        { id: 'SAMPLE-2026-0002', name: 'Candidate B', ic: '000000-**-0002', exam: 'Bronze Medallion', score: 74, fee: 400, passMark: 60 },
+        { id: 'PENDING',          name: 'Candidate C', ic: '000000-**-0003', exam: 'Bronze Medallion', score: 52, fee: 400, passMark: 60 }
+      ],
+      sessions: [
+        { code: 'SES-DEMO-104', examiner: 'Examiner A (G1)', exam: 'Bronze Medallion', count: 3, total: 1200, status: 'SUBMITTED' },
+        { code: 'SES-DEMO-098', examiner: 'Examiner B (G2)', exam: 'Pool Lifeguard',   count: 4, total: 2400, status: 'VERIFIED' }
+      ]
+    };
+
+    function signIn() {
+      const role = document.getElementById('loginRole').value;
+      document.getElementById('activeRoleLabel').textContent =
+        role === 'admin' ? 'Role: Admin / Finance' : 'Role: Examiner (Grade 1)';
+      document.getElementById('screen-login').classList.remove('active');
+      document.getElementById('screen-app').classList.add('active');
+      openTab('tab-syllabus');
+    }
+
+    function signOut() {
+      document.getElementById('screen-app').classList.remove('active');
+      document.getElementById('screen-login').classList.add('active');
+    }
+
+    function openTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('#mainNav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.getElementById(tabId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    }
+
+    function openAwardModal(i) {
+      const a = awards[i];
+      document.getElementById('mTitle').textContent = a.title;
+      document.getElementById('mTags').innerHTML = a.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      document.getElementById('mDesc').textContent = a.desc;
+      document.getElementById('mMeta').textContent = 'Requirement: ' + a.meta;
+      document.getElementById('courseModal').classList.add('active');
+    }
+
+    function closeModal() { document.getElementById('courseModal').classList.remove('active'); }
+
+    function submitSession() {
+      state.sessions[0].status = 'SUBMITTED';
+      document.getElementById('submitMsg').textContent = 'Session SES-DEMO-104 submitted.';
+      renderAll();
+    }
+
+    function setSession(idx, status) {
+      state.sessions[idx].status = status;
+      renderAll();
+    }
+
+    function renderCard() {
+      const q = (document.getElementById('cardInput').value || 'SAMPLE-2026-0001').trim().toLowerCase();
+      const c = state.candidates.find(x => x.id.toLowerCase() === q) || state.candidates[0];
+      const ok = c.score >= c.passMark;
+      document.getElementById('cardOut').innerHTML = `
+        <div class="id-card">
+          <div>
+            <div style="font-size:10px;opacity:.85;">LIFE SAVING SOCIETY MALAYSIA</div>
+            <div style="font-size:19px;font-weight:700;margin:6px 0 2px;">${c.name}</div>
+            <div style="font-size:12px;opacity:.92;">ID: ${c.id} • ${c.ic}</div>
+            <div style="font-size:12px;margin-top:10px;">Award: <strong>${c.exam}</strong><br/>Status: <strong>${ok ? 'VALID' : 'NOT ISSUED'}</strong></div>
+          </div>
+          <div class="qr-box">QR<br/>TOKEN<br/>OK</div>
+        </div>`;
+    }
+
+    function renderAll() {
+      document.getElementById('tileGrid').innerHTML = awards.map((a, i) => `
+        <div class="tile" onclick="openAwardModal(${i})">
+          <div class="tile-badge"><svg viewBox="0 0 24 24">${a.icon}</svg></div>
+          <div class="tile-title">${a.title}</div>
+          <div class="tile-meta">${a.meta}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('examinerRows').innerHTML = state.candidates.map(c => {
+        const ok = c.score >= c.passMark;
+        return `<tr>
+          <td>${c.name}</td><td>${c.ic}</td><td>${c.exam}</td><td>${c.score}</td><td>${c.fee}</td>
+          <td><span class="badge ${ok ? 'b-ok' : 'b-bad'}">${ok ? 'PASS' : 'UNSUCCESSFUL'}</span></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('adminRows').innerHTML = state.sessions.map((s, i) => {
+        const cls = s.status === 'VERIFIED' ? 'b-ok' : s.status === 'RETURNED' ? 'b-bad' : 'b-warn';
+        return `<tr>
+          <td>${s.code}</td><td>${s.examiner}</td><td>${s.exam}</td><td>${s.count}</td><td>${s.total.toLocaleString()}</td>
+          <td><span class="badge ${cls}">${s.status}</span></td>
+          <td>
+            <button class="btn" onclick="setSession(${i}, 'VERIFIED')">Verify</button>
+            <button class="btn btn-bad" onclick="setSession(${i}, 'RETURNED')">Return</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      const paid = state.sessions.filter(s => s.status === 'VERIFIED').reduce((a, b) => a + b.total, 0);
+      const pending = state.sessions.filter(s => s.status !== 'VERIFIED').reduce((a, b) => a + b.total, 0);
+      const kpis = [
+        ['Exams Conducted', state.sessions.length],
+        ['Active Examiners', 2],
+        ['Total Candidates', 7],
+        ['Pass / Unsuccessful', '6 / 1'],
+        ['Members (Hist.)', '2,000+'],
+        ['Certificates Issued', 6],
+        ['Digital Cards', 6],
+        ['Payments (RM)', paid.toLocaleString()],
+        ['Outstanding (RM)', pending.toLocaleString()],
+        ['Pending Docs', state.sessions.filter(s => s.status === 'RETURNED').length]
+      ];
+      document.getElementById('kpiGrid').innerHTML = kpis.map(([k, v]) =>
+        `<div class="kpi"><div class="label">${k}</div><div class="val">${v}</div></div>`
+      ).join('');
+
+      renderCard();
+    }
+
+    mountLogos();
+    renderAll();
+  </script>
+</body>
+</html>
