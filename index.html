@@ -43,10 +43,12 @@
     .login-card h1 { margin: 0; font-size: 20px; color: var(--navy); }
     .login-card p.sub { margin: 6px 0 20px; font-size: 13px; color: var(--muted); }
     .field { text-align: left; margin-bottom: 13px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
-    .field input, .field select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: #fff; color: var(--text);
     }
+    .field textarea { min-height: 68px; resize: vertical; }
     .btn-primary {
       width: 100%; background: var(--navy); color: #fff; border: none; padding: 12px;
       border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px;
@@ -95,8 +97,7 @@
     .pill-btn:hover { background: var(--amber); color: var(--navy-dark); }
 
     .tile-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px;
     }
     .tile {
       background: rgba(255, 255, 255, 0.06);
@@ -135,9 +136,39 @@
     .b-ok { background: #dcfce7; color: var(--ok); }
     .b-warn { background: #fef3c7; color: var(--warn); }
     .b-bad { background: #fee2e2; color: var(--bad); }
-    .btn { background: var(--navy); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .btn { background: var(--navy); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-ghost { background: #eef1f8; color: var(--navy); border: 1px solid var(--border); }
     .btn-bad { background: var(--crimson); }
     .note { font-size: 12px; color: var(--muted); }
+
+    /* 6-ZONE MOBILE STEPPER */
+    .stepper-head { margin-bottom: 16px; }
+    .step-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+    .step-seg { height: 6px; border-radius: 99px; background: #e2e8f0; }
+    .step-seg.done { background: var(--amber); }
+    .step-seg.active { background: var(--navy); }
+    .step-label { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-top: 8px; }
+    .zone { display: none; }
+    .zone.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+    .check-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .check-pills label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500;
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 99px; background: #f8fafc; cursor: pointer;
+    }
+    .guardian-box {
+      display: none; margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: #fef9ec; border: 1px solid #f0c966;
+    }
+    .guardian-box.show { display: block; }
+    .sig-pad {
+      width: 100%; max-width: 460px; height: 140px; border: 2px dashed var(--border);
+      border-radius: 12px; background: #fcfdff; touch-action: none; display: block;
+    }
+    .step-actions {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
 
     .id-card {
       max-width: 390px; border-radius: 14px;
@@ -205,6 +236,7 @@
       </div>
       <nav id="mainNav">
         <button class="active" data-tab="tab-syllabus" onclick="openTab('tab-syllabus')">Syllabus</button>
+        <button data-tab="tab-register" onclick="openTab('tab-register')">Register Candidate</button>
         <button data-tab="tab-examiner" onclick="openTab('tab-examiner')">Exam Submissions</button>
         <button data-tab="tab-admin" onclick="openTab('tab-admin')">Admin Queue</button>
         <button data-tab="tab-card" onclick="openTab('tab-card')">Digital Card</button>
@@ -222,7 +254,7 @@
               <h2>SKILLS FOR LIFE — AWARD GUIDE</h2>
               <p>Examiner and administrator reference. Check prerequisites, examiner grades, and eligibility rules before opening a candidate batch.</p>
             </div>
-            <button class="pill-btn" onclick="openTab('tab-examiner')">VIEW EXAM SESSIONS ›</button>
+            <button class="pill-btn" onclick="openTab('tab-register')">+ REGISTER CANDIDATE</button>
           </div>
           <div class="tile-grid" id="tileGrid"></div>
         </div>
@@ -230,6 +262,303 @@
     </section>
 
     <div class="container">
+      <!-- 6-ZONE MEMBER / CANDIDATE REGISTRATION (KEYED IN BY EXAMINER) -->
+      <section id="tab-register" class="tab-view">
+        <div class="surface">
+          <div class="stepper-head">
+            <h2 style="margin:0 0 4px;color:var(--navy);">Candidate & Member Registration</h2>
+            <p class="note" style="margin:0;">Keyed in by the Examiner / Coordinator on behalf of the candidate. Completed records drop straight into your Exam Submissions batch.</p>
+            <div class="step-bar" id="stepBar"></div>
+            <div class="step-label" id="stepLabel">Step 1 of 6 — Membership Type & Identity</div>
+          </div>
+
+          <form id="regForm" onsubmit="saveCandidate(event)">
+            <!-- ZONE 1 -->
+            <div class="zone active" data-step="1">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Membership / Registration Type</label>
+                  <select id="fType">
+                    <option>Ordinary Member</option>
+                    <option>Junior Member</option>
+                    <option>Associate Member</option>
+                    <option>Life Member</option>
+                    <option>Examiner / Instructor</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>State / Branch</label>
+                  <select id="fBranch">
+                    <option>WP Kuala Lumpur</option><option>Selangor</option><option>Sarawak</option>
+                    <option>Sabah</option><option>Pulau Pinang</option><option>Johor</option>
+                    <option>Perak</option><option>Melaka</option><option>Negeri Sembilan</option>
+                    <option>Pahang</option><option>Kedah</option><option>Kelantan</option>
+                    <option>Terengganu</option><option>Perlis</option><option>WP Putrajaya</option><option>WP Labuan</option>
+                  </select>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label>Full Name (as per MyKad / Passport)</label>
+                  <input id="fName" placeholder="e.g. CANDIDATE D" required />
+                </div>
+                <div class="field">
+                  <label>ID Type</label>
+                  <select id="fIdType" onchange="toggleIdMode()">
+                    <option value="mykad">MyKad / MyKid</option>
+                    <option value="passport">Passport</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label id="fIdLabel">MyKad / MyKid No.</label>
+                  <input id="fIdNo" inputmode="numeric" placeholder="000000-00-0000" oninput="parseMyKad()" required />
+                </div>
+                <div class="field">
+                  <label>Date of Birth</label>
+                  <input id="fDob" type="date" onchange="checkAge()" />
+                </div>
+                <div class="field">
+                  <label>Gender</label>
+                  <select id="fGender">
+                    <option value="">Select</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Nationality</label>
+                  <input id="fNat" value="Malaysian" />
+                </div>
+                <div class="field">
+                  <label>Race / Ethnicity</label>
+                  <select id="fRace">
+                    <option>Malay</option><option>Chinese</option><option>Indian</option>
+                    <option>Bumiputera Sarawak</option><option>Bumiputera Sabah</option><option>Others</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Religion (Optional)</label>
+                  <select id="fReligion">
+                    <option>Prefer not to say</option><option>Islam</option><option>Buddhism</option>
+                    <option>Christianity</option><option>Hinduism</option><option>Sikhism</option><option>Others</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Passport Photo (for Digital Card)</label>
+                  <input type="file" accept="image/*" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE 2 -->
+            <div class="zone" data-step="2">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Mobile Number (WhatsApp)</label>
+                  <input type="tel" inputmode="tel" placeholder="+60 12-000 0000" />
+                </div>
+                <div class="field">
+                  <label>Email Address</label>
+                  <input type="email" placeholder="candidate@example.org" />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label>Residential / Mailing Address</label>
+                  <input placeholder="Street / Unit / Building" style="margin-bottom:8px;" />
+                  <input placeholder="Area / Taman (optional)" />
+                </div>
+                <div class="field">
+                  <label>Postcode</label>
+                  <input inputmode="numeric" maxlength="5" placeholder="50000" />
+                </div>
+                <div class="field">
+                  <label>City / Town</label>
+                  <input placeholder="Kuala Lumpur" />
+                </div>
+                <div class="field">
+                  <label>State</label>
+                  <select>
+                    <option>WP Kuala Lumpur</option><option>Selangor</option><option>Sarawak</option>
+                    <option>Sabah</option><option>Pulau Pinang</option><option>Johor</option>
+                    <option>Perak</option><option>Melaka</option><option>Negeri Sembilan</option>
+                    <option>Pahang</option><option>Kedah</option><option>Kelantan</option>
+                    <option>Terengganu</option><option>Perlis</option><option>WP Putrajaya</option><option>WP Labuan</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE 3 -->
+            <div class="zone" data-step="3">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Current Status</label>
+                  <select>
+                    <option>School Student</option>
+                    <option>College / University Student</option>
+                    <option>Working Adult</option>
+                    <option>Unemployed / Retired</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>School / Institution / Employer</label>
+                  <input placeholder="e.g. Sample Aquatic Centre" />
+                </div>
+                <div class="field">
+                  <label>Occupation / Field (Optional)</label>
+                  <input placeholder="e.g. Swim Coach" />
+                </div>
+                <div class="field">
+                  <label>Club / Squad / Organisation</label>
+                  <input placeholder="e.g. Branch Club" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE 4 -->
+            <div class="zone" data-step="4">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Emergency Contact Name</label>
+                  <input placeholder="Next of kin name" />
+                </div>
+                <div class="field">
+                  <label>Relationship</label>
+                  <select>
+                    <option>Parent / Guardian</option><option>Spouse</option><option>Sibling</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Emergency Contact Mobile</label>
+                  <input type="tel" inputmode="tel" placeholder="+60 12-000 0000" />
+                </div>
+                <div class="field">
+                  <label>Blood Group (Optional)</label>
+                  <select>
+                    <option>Unknown</option><option>O+</option><option>O-</option><option>A+</option>
+                    <option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                  </select>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label>Pre-existing Medical Conditions</label>
+                  <div class="check-pills">
+                    <label><input type="checkbox" checked /> None</label>
+                    <label><input type="checkbox" /> Asthma</label>
+                    <label><input type="checkbox" /> Heart Condition</label>
+                    <label><input type="checkbox" /> Epilepsy</label>
+                    <label><input type="checkbox" /> Diabetes</label>
+                    <label><input type="checkbox" /> Recent Surgery</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Allergies (Medication / Food)</label>
+                  <input placeholder="None" />
+                </div>
+                <div class="field">
+                  <label>Swimming Ability (Self-Declared)</label>
+                  <select>
+                    <option>Competent (200m+)</option><option>Strong</option><option>Beginner</option><option>Non-swimmer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="guardian-box" id="guardianBox">
+                <strong style="font-size:13px;color:var(--warn);">Under 18 Detected — Parent / Guardian Consent Required</strong>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="field"><label>Parent / Guardian Name</label><input placeholder="Guardian full name" /></div>
+                  <div class="field"><label>Guardian MyKad No.</label><input inputmode="numeric" placeholder="000000-00-0000" /></div>
+                  <div class="field"><label>Guardian Mobile No.</label><input type="tel" placeholder="+60 12-000 0000" /></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE 5 -->
+            <div class="zone" data-step="5">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Existing LSSM Member ID (if renewal/upgrade)</label>
+                  <input placeholder="Optional" />
+                </div>
+                <div class="field">
+                  <label>Highest LSSM / ILS Award Held</label>
+                  <select>
+                    <option>None</option><option>Resuscitation</option><option>Elementary</option>
+                    <option>Intermediate</option><option>Bronze Medallion</option><option>Bronze Cross</option>
+                    <option>Award of Merit</option><option>Distinction</option><option>Pool Lifeguard</option>
+                    <option>Instructor Certificate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Target Award for This Session</label>
+                  <select id="fAward">
+                    <option value="Resuscitation">Resuscitation</option>
+                    <option value="Elementary">Elementary</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Bronze Medallion" selected>Bronze Medallion</option>
+                    <option value="Bronze Cross">Bronze Cross</option>
+                    <option value="Award of Merit">Award of Merit</option>
+                    <option value="Distinction">Distinction</option>
+                    <option value="Pool Lifeguard">Pool Lifeguard</option>
+                    <option value="Instructor Certificate">Instructor Certificate</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Session Code</label>
+                  <input value="SES-DEMO-104" readonly style="background:#f5f7fb;" />
+                </div>
+                <div class="field">
+                  <label>Examiner Grade (if applicable)</label>
+                  <select>
+                    <option>None</option><option>Grade 3</option><option>Grade 2</option><option>Grade 1</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Exam Fee (RM)</label>
+                  <input id="fFee" type="number" value="400" />
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE 6 -->
+            <div class="zone" data-step="6">
+              <div class="field">
+                <label style="display:flex;align-items:flex-start;gap:8px;font-weight:500;">
+                  <input type="checkbox" required style="width:auto;margin-top:3px;" />
+                  <span>I confirm the candidate's details above are accurate and the health declaration has been reviewed prior to water assessment.</span>
+                </label>
+              </div>
+              <div class="field">
+                <label style="display:flex;align-items:flex-start;gap:8px;font-weight:500;">
+                  <input type="checkbox" required style="width:auto;margin-top:3px;" />
+                  <span>PDPA 2010 consent obtained for secure storage, masked-IC verification, and LSSM certification records.</span>
+                </label>
+              </div>
+              <div class="form-grid" style="margin-top:10px;">
+                <div class="field">
+                  <label>Payment Method</label>
+                  <select>
+                    <option>DuitNow QR</option><option>Online Banking (FPX)</option>
+                    <option>Bank Transfer</option><option>Cash via Coordinator</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Payment Receipt Upload (PDF / Image)</label>
+                  <input type="file" accept="image/*,.pdf" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Examiner / Applicant On-Screen Signature</label>
+                <canvas id="sigCanvas" class="sig-pad" width="460" height="140"></canvas>
+                <button type="button" class="btn btn-ghost" style="margin-top:6px;" onclick="clearSig()">Clear Signature</button>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" id="btnPrev" onclick="moveStep(-1)">‹ Back</button>
+              <button type="button" class="btn" id="btnNext" onclick="moveStep(1)">Next ›</button>
+              <button type="submit" class="btn" id="btnSave" style="display:none;background:var(--ok);">Save & Add to Batch</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       <section id="tab-examiner" class="tab-view">
         <div class="surface">
           <h2 style="margin:0 0 4px;color:var(--navy);">Examiner Workspace (Scoped View)</h2>
@@ -288,7 +617,7 @@
       <p class="note" id="mMeta" style="margin:0;"></p>
       <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn logout-btn" onclick="closeModal()">Close</button>
-        <button class="btn" onclick="closeModal(); openTab('tab-examiner')">Open Exam Submissions</button>
+        <button class="btn" onclick="closeModal(); openTab('tab-register')">Register Candidate</button>
       </div>
     </div>
   </div>
@@ -336,6 +665,123 @@
         { code: 'SES-DEMO-098', examiner: 'Examiner B (G2)', exam: 'Pool Lifeguard',   count: 4, total: 2400, status: 'VERIFIED' }
       ]
     };
+
+    const stepTitles = [
+      'Membership Type & Identity',
+      'Contact & Mailing Address',
+      'Education, Occupation & Affiliation',
+      'Emergency Contact, Medical & Safety',
+      'Lifesaving History & Target Award',
+      'Declarations, PDPA & Signature'
+    ];
+    let currentStep = 1;
+
+    function renderStepper() {
+      document.getElementById('stepBar').innerHTML = stepTitles.map((_, idx) => {
+        const s = idx + 1;
+        const cls = s < currentStep ? 'done' : s === currentStep ? 'active' : '';
+        return `<div class="step-seg ${cls}"></div>`;
+      }).join('');
+      document.getElementById('stepLabel').textContent = `Step ${currentStep} of 6 — ${stepTitles[currentStep - 1]}`;
+      document.querySelectorAll('.zone').forEach(z => z.classList.toggle('active', Number(z.dataset.step) === currentStep));
+      document.getElementById('btnPrev').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+      document.getElementById('btnNext').style.display = currentStep === 6 ? 'none' : 'inline-block';
+      document.getElementById('btnSave').style.display = currentStep === 6 ? 'inline-block' : 'none';
+    }
+
+    function moveStep(delta) {
+      currentStep = Math.max(1, Math.min(6, currentStep + delta));
+      renderStepper();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleIdMode() {
+      const isMyKad = document.getElementById('fIdType').value === 'mykad';
+      document.getElementById('fIdLabel').textContent = isMyKad ? 'MyKad / MyKid No.' : 'Passport No.';
+      document.getElementById('fIdNo').placeholder = isMyKad ? '000000-00-0000' : 'Passport number';
+      document.getElementById('fIdNo').inputMode = isMyKad ? 'numeric' : 'text';
+    }
+
+    function parseMyKad() {
+      if (document.getElementById('fIdType').value !== 'mykad') return;
+      const digits = document.getElementById('fIdNo').value.replace(/\D/g, '').slice(0, 12);
+      if (digits.length >= 6) {
+        const yy = parseInt(digits.slice(0, 2), 10);
+        const mm = digits.slice(2, 4);
+        const dd = digits.slice(4, 6);
+        const curYY = new Date().getFullYear() % 100;
+        const yyyy = yy <= curYY ? 2000 + yy : 1900 + yy;
+        document.getElementById('fDob').value = `${yyyy}-${mm}-${dd}`;
+        checkAge();
+      }
+      if (digits.length === 12) {
+        const last = parseInt(digits[11], 10);
+        document.getElementById('fGender').value = last % 2 === 1 ? 'Male' : 'Female';
+      }
+    }
+
+    function checkAge() {
+      const val = document.getElementById('fDob').value;
+      if (!val) return;
+      const dob = new Date(val);
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+      document.getElementById('guardianBox').classList.toggle('show', age < 18);
+    }
+
+    function maskIc(raw) {
+      const d = (raw || '').replace(/\D/g, '');
+      if (d.length >= 10) return `${d.slice(0, 6)}-**-${d.slice(-4)}`;
+      return '000000-**-0000';
+    }
+
+    function saveCandidate(e) {
+      e.preventDefault();
+      const name = (document.getElementById('fName').value || 'New Candidate').trim();
+      const ic = maskIc(document.getElementById('fIdNo').value);
+      const exam = document.getElementById('fAward').value;
+      const fee = Number(document.getElementById('fFee').value || 0);
+      state.candidates.unshift({ id: 'PENDING', name, ic, exam, score: 0, fee, passMark: 60 });
+      state.sessions[0].count += 1;
+      state.sessions[0].total += fee;
+      document.getElementById('regForm').reset();
+      clearSig();
+      currentStep = 1;
+      renderStepper();
+      openTab('tab-examiner');
+      document.getElementById('submitMsg').textContent = `Added ${name} to SES-DEMO-104.`;
+    }
+
+    // Touch-friendly signature pad
+    let drawing = false;
+    function initSigPad() {
+      const canvas = document.getElementById('sigCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1b2236';
+      const pos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+      };
+      const start = (ev) => { drawing = true; const p = pos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); ev.preventDefault(); };
+      const move = (ev) => { if (!drawing) return; const p = pos(ev); ctx.lineTo(p.x, p.y); ctx.stroke(); ev.preventDefault(); };
+      const end = () => { drawing = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    }
+    function clearSig() {
+      const c = document.getElementById('sigCanvas');
+      if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    }
 
     function signIn() {
       const role = document.getElementById('loginRole').value;
@@ -407,10 +853,11 @@
       `).join('');
 
       document.getElementById('examinerRows').innerHTML = state.candidates.map(c => {
-        const ok = c.score >= c.passMark;
+        const label = c.score === 0 ? 'REGISTERED' : (c.score >= c.passMark ? 'PASS' : 'UNSUCCESSFUL');
+        const cls = c.score === 0 ? 'b-warn' : (c.score >= c.passMark ? 'b-ok' : 'b-bad');
         return `<tr>
-          <td>${c.name}</td><td>${c.ic}</td><td>${c.exam}</td><td>${c.score}</td><td>${c.fee}</td>
-          <td><span class="badge ${ok ? 'b-ok' : 'b-bad'}">${ok ? 'PASS' : 'UNSUCCESSFUL'}</span></td>
+          <td>${c.name}</td><td>${c.ic}</td><td>${c.exam}</td><td>${c.score || '—'}</td><td>${c.fee}</td>
+          <td><span class="badge ${cls}">${label}</span></td>
         </tr>`;
       }).join('');
 
@@ -428,10 +875,11 @@
 
       const paid = state.sessions.filter(s => s.status === 'VERIFIED').reduce((a, b) => a + b.total, 0);
       const pending = state.sessions.filter(s => s.status !== 'VERIFIED').reduce((a, b) => a + b.total, 0);
+      const totalCands = state.sessions.reduce((a, b) => a + b.count, 0);
       const kpis = [
         ['Exams Conducted', state.sessions.length],
         ['Active Examiners', 2],
-        ['Total Candidates', 7],
+        ['Total Candidates', totalCands],
         ['Pass / Unsuccessful', '6 / 1'],
         ['Members (Hist.)', '2,000+'],
         ['Certificates Issued', 6],
@@ -448,6 +896,8 @@
     }
 
     mountLogos();
+    renderStepper();
+    initSigPad();
     renderAll();
   </script>
 </body>
